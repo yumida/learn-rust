@@ -1,0 +1,146 @@
+[
+  {
+    "file": "01-polymorphism.rs",
+    "name": "01 Polymorphism",
+    "title": "Polymorphism: generic vs dyn vs enum",
+    "notes": [
+      "Generics (T: Shape) = dispatch statis; compiler membuat salinan kode per tipe (monomorphization).",
+      "dyn Shape = trait object; dispatch runtime lewat v-tabel, butuh Box/referensi karena ukuran tidak pasti.",
+      "Enum + match = himpunan varian tertutup; compiler menolak match yang tidak lengkap (exhaustive).",
+      "Pilih generic untuk performa/statis, dyn untuk koleksi campuran, enum untuk variabel tertutup.",
+      "Box<dyn Shape> menaruh nilai di heap; &dyn Shape cukup borrow."
+    ]
+  },
+  {
+    "file": "02-encapsulation.rs",
+    "name": "02 Encapsulation",
+    "title": "Encapsulation: modul, field privat, sealed trait",
+    "notes": [
+      "Rust privat by default: item dan field hanya bisa diakses modulnya (dan anak modul).",
+      "pub membuka ke luar modul; pub(crate) terbatas crate; tidak ada protected.",
+      "Sealed trait (mod privat + trait pub) mencegah crate lain mengimplement trait.",
+      "Field private + constructor/metode pub = pola getter/setter dan invarian terjaga.",
+      "Tipe privat bisa disembunyikan di balik fungsi pub (secret_demo)."
+    ]
+  },
+  {
+    "file": "03-extend.rs",
+    "name": "03 Extend",
+    "title": "Extend: extension trait + From/Into",
+    "notes": [
+      "Extension trait: definisikan trait baru + impl untuk tipe (termasuk tipe asing) di crate kamu.",
+      "Boleh karena trait milik crate kamu (aturan orphan: trait atau tipe harus milikmu).",
+      "From/Into memberi konversi ergonomis; impl From otomatis memberi Into.",
+      "Tidak ada inheritance; reuse lewat trait default method, composition, atau extension trait.",
+      "Perhatikan impl StrExt for str: method tersedia di &str lewat auto-deref."
+    ]
+  },
+  {
+    "file": "04-inheritance-composition.rs",
+    "name": "04 Inheritance",
+    "title": "Inheritance: composition + supertrait + enum",
+    "notes": [
+      "Rust tidak punya class inheritance atau extends; status ke keluarga dipakai composition.",
+      "Supertrait (trait Auditable: Entity) memaksazia tipe memiliki metode turunan.",
+      "Composition: struct punya field lain (User has-a Base), bukan mewarisi field.",
+      "Enum untuk varian yang saling eksklusif; match memaksa penanganan semua kasus.",
+      "Ini pengganti pola is-a: pakai trait untuk behavior, composition untuk state."
+    ]
+  },
+  {
+    "file": "05-newtype-typestate.rs",
+    "name": "05 Newtype & Typestate",
+    "title": "Newtype + typestate: bungkus dan jaga state",
+    "notes": [
+      "Newtype struct Nilai(u32) mencegah salah tipe dan bisa menambah metode (mis. TaskId).",
+      "Typestate: state (New, Valid) dinyatakan oleh tipe generik, jadi urutan operasi dicek compile time.",
+      "Metode consume self (validate) dan menghasilkan tipe state berikutnya.",
+      "Invalid data tidak bisa dibangun: validasi terjadi sebelum tipe Valid ada.",
+      "PhantomData menyatakan state tanpa menyimpan data di memori."
+    ]
+  },
+  {
+    "file": "06-interior-mutability.rs",
+    "name": "06 Interior Mutability",
+    "title": "Interior mutability: Cell, RefCell, Arc<Mutex>",
+    "notes": [
+      "Cell: nilai Copy, mutabilitas di dalam nilai tanpa &mut (get/set).",
+      "RefCell: borrow dicek saat runtime (borrow/borrow_mut); panic kalau borrow bentrok.",
+      "Rc<RefCell<T>>: banyak pemilik single-thread dengan mutable bersama (hindari Rc cycle dengan Weak).",
+      "Arc<Mutex<T>>: shared multi-thread; lock() memberi akses terbatas.",
+      "Aturan compile time ( &mut eksklusif ) digeser ke runtime; gunakan sesuai kebutuhan."
+    ]
+  },
+  {
+    "file": "07-errors-iterators.rs",
+    "name": "07 Errors & Iterators",
+    "title": "Error custom + iterator pipeline",
+    "notes": [
+      "enum error sendiri + impl Display + impl Error agar bisa pakai ? dan Box<dyn Error>.",
+      "map_err mengubah error std (ParseIntError) menjadi error domain.",
+      "? propagasi Err otomatis; let-else untuk Option dengan early return.",
+      "filter -> map -> collect lazy; fold untuk akumulator; find untuk elemen pertama.",
+      "matches! untuk uji pola singkat tanpa match besar."
+    ]
+  },
+  {
+    "file": "08-modules-include.rs",
+    "name": "08 Modules (Include)",
+    "title": "Modules: mod + use + pub (ganti #include)",
+    "notes": [
+      "mod mendefinisikan modul; file modul memakai src/nama.rs atau src/nama/mod.rs.",
+      "pub/use mengontrol apa yang terlihat dan mempersingkat path; tidak ada preprocessor.",
+      "Modul privat tidak bisa diakses dari luar, tapi fungsi pub bisa membungkusnya.",
+      "include! memasukkan sumber file saat compile (jarang); include_str!/include_bytes! untuk data.",
+      "Di playground single-file, modul ditulis inline; di Cargo, pindah ke file modul."
+    ]
+  },
+  {
+    "file": "09-associated-types-const-generics.rs",
+    "name": "09 Associated Types & Const Generics",
+    "title": "Associated types + const generics",
+    "notes": [
+      "Associated type (type Item) memberi tipe concrete per implementasi, bukan tipe parameter tambahan.",
+      "Container untuk Vec<T> dan Fixed<T, N> memakai interface yang sama tanpa generic parameter publik.",
+      "Const generics (const N: usize) menerima nilai konstanta sebagai parameter tipe (ukuran array).",
+      "T: Copy dibutuhkan untuk Fixed karena array di-value-kan; hati-hati cost.",
+      "first() generic bekerja untuk semua C: Container tanpa tahu isi tipe."
+    ]
+  },
+  {
+    "file": "10-macros.rs",
+    "name": "10 Macros",
+    "title": "Macro: macro_rules! dan repetition",
+    "notes": [
+      "macro_rules! membuat macro deklaratif dengan metavariable ($x:expr, $name:ident).",
+      "Repetition ($($value:expr),*) mensuport n argumen; $(,)? menangani trailing comma.",
+      "stringify! menghasilkan tekanan source sebagai &str; ! menandai makro.",
+      "Macro diekspansi saat compile; bisa menghasilkan statement/ekspresi/block.",
+      "Proc macro (derive/attribute) ditulis di crate terpisah dan lebih kuat; contoh: serde derive."
+    ]
+  },
+  {
+    "file": "11-smart-pointers-deep.rs",
+    "name": "11 Smart Pointers Deep",
+    "title": "Smart pointer lanjutan: Arc, Cow, Deref",
+    "notes": [
+      "Arc<T> = atomic reference counting untuk pemilikan bersama multi-thread; clone naikkan count.",
+      "Cow<T> = Clone-on-Write: Borrowed kalau tidak perlu clone, Owned setelah modifikasi.",
+      "Deref menerjemahkan *x ke target; meniru pointeur (Box, String, Rc).",
+      "Deref tidak membuat inheritance; hati-hati ambiguitas metode.",
+      "Arc strong count menunjukkan jumlah pemilik saat ini."
+    ]
+  },
+  {
+    "file": "12-generics-traits.rs",
+    "name": "12 Generics & Traits",
+    "title": "Generics: blanket impl, trait bound, where",
+    "notes": [
+      "Blanket impl impl<T: Display> Summary for T memberi implementasi ke banyak tipe sekaligus.",
+      "Trait bound T: Ord + Copy + Into<i32> membatasi operasi yang boleh dipakai.",
+      "where clause menulis bound panjang lebih terbaca; bisa dipakai untuk tipe kompleks.",
+      "Blanket impl kuat tapi bisa konflik dengan impl spesifik (overlap) — hati-hati.",
+      "combine<T> membuktikan generic function dengan Add<Output = T>."
+    ]
+  }
+]

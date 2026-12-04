@@ -1,0 +1,7 @@
+**/target/
+08-final-project/dependencies/
+08-final-project/todos.json
+10-final-app/taskboard.db
+*.db
+web-compiler/nul
+.DS_Store

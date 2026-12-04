@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearnRust — Onboarding</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2430; --text:#e6edf3;
+    --muted:#9aa7b4; --accent:#58a6ff; --ok:#3fb950; --warn:#d29922;
+    --border:#2a3441; --code:#0d1117;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text); line-height:1.55;
+    font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  }
+  .wrap{max-width:1100px; margin:0 auto; padding:32px 20px 64px}
+  header.hero{
+    background:linear-gradient(180deg,#161b22,#0d1117);
+    border:1px solid var(--border); border-radius:14px; padding:28px;
+    margin-bottom:24px;
+  }
+  h1{margin:0 0 6px; font-size:30px; letter-spacing:-.3px}
+  h1 span{color:var(--accent)}
+  .sub{margin:0 0 18px; color:var(--muted)}
+  .bar{height:8px; background:#0b0f14; border:1px solid var(--border); border-radius:99px; overflow:hidden}
+  .bar > i{display:block; height:100%; width:0; background:var(--ok); transition:width .25s}
+  .barlabel{font-size:13px; color:var(--muted); margin-top:6px}
+  h2{font-size:20px; margin:34px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--border)}
+  h2:first-of-type{margin-top:8px}
+  code, pre, .mono{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:13.5px;
+  }
+  code{background:#1d2530; padding:1px 5px; border-radius:5px; color:#ffd166}
+  pre{
+    background:var(--code); border:1px solid var(--border); border-radius:10px;
+    padding:14px; overflow-x:auto; margin:10px 0;
+  }
+  pre code{background:none; padding:0; color:#c9d1d9; font-size:13px}
+  ol.steps{margin:8px 0 0; padding-left:22px}
+  ol.steps li{margin:8px 0}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:16px}
+  .card{
+    background:var(--panel); border:1px solid var(--border); border-radius:12px;
+    padding:16px; display:flex; flex-direction:column; gap:10px;
+  }
+  .card header{display:flex; gap:12px; align-items:flex-start}
+  .num{
+    flex:0 0 42px; height:42px; border-radius:10px; display:grid; place-items:center;
+    background:#10202f; color:var(--accent); font-weight:700; font-size:15px;
+    border:1px solid #1f3550;
+  }
+  .card h3{margin:0; font-size:17px}
+  .tag{margin:2px 0 0; font-size:13px; color:var(--muted)}
+  .pill{
+    display:inline-block; font-size:11.5px; font-weight:600; letter-spacing:.2px;
+    padding:3px 9px; border-radius:99px; margin-top:6px; border:1px solid transparent;
+  }
+  .pill.ready{background:#0f2a1a; color:var(--ok); border-color:#1d4a2c}
+  .pill.doc{background:#14233a; color:var(--accent); border-color:#1e3a5c}
+  .pill.warn{background:#2e2410; color:var(--warn); border-color:#4a3a18}
+  .pill.live{background:#1e2a14; color:#8bd450; border-color:#35501f}
+  .done{
+    margin-left:auto; display:flex; align-items:center; gap:6px; font-size:12.5px;
+    color:var(--muted); cursor:pointer; user-select:none; white-space:nowrap;
+  }
+  .done input{accent-color:var(--ok); width:16px; height:16px; cursor:pointer}
+  .note{margin:0; font-size:13.5px; color:#c3ccd6}
+  .links{display:flex; flex-wrap:wrap; gap:8px}
+  .links a{
+    font-size:12.5px; text-decoration:none; color:var(--accent);
+    border:1px solid #1f3550; background:#101a24; padding:5px 9px; border-radius:7px;
+  }
+  .links a:hover{background:#16232f; border-color:#2f5580}
+  .run{
+    margin-top:auto; display:flex; gap:8px; align-items:stretch;
+    background:var(--code); border:1px solid var(--border); border-radius:9px; padding:8px;
+  }
+  .run code{flex:1; background:none; padding:0; color:#a5d6ff; overflow-x:auto; white-space:nowrap}
+  .run button{
+    flex:0 0 auto; font-size:12px; cursor:pointer; color:var(--text);
+    background:#232b36; border:1px solid var(--border); border-radius:7px; padding:5px 10px;
+  }
+  .run button:hover{background:#2c3644}
+  table{width:100%; border-collapse:collapse; font-size:14px; margin-top:8px}
+  th,td{text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top}
+  th{color:var(--muted); font-weight:600; font-size:13px}
+  tr:last-child td{border-bottom:0}
+  td code{font-size:12.5px}
+  footer{margin-top:36px; font-size:13px; color:var(--muted); border-top:1px solid var(--border); padding-top:16px}
+  .warnbox{
+    background:#241d10; border:1px solid #4a3a18; color:#f0d9a8;
+    border-radius:10px; padding:12px 14px; font-size:13.5px; margin-top:14px;
+  }
+  .reset{
+    background:none; border:1px solid var(--border); color:var(--muted);
+    font-size:12px; border-radius:7px; padding:4px 9px; cursor:pointer;
+  }
+  .reset:hover{color:var(--text); border-color:#46536a}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>LearnRust <span>— Onboarding</span></h1>
+    <p class="sub">8 modul progresif: dari hello world sampai aplikasi CLI to-do. Klik kartu modul untuk membuka folder dan filenya.</p>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="barlabel"><span id="count">0</span>/8 modul ditandai selesai
+      <button class="reset" id="reset" style="margin-left:10px">Reset</button>
+    </div>
+  </header>
+
+  <section style="background:#101a24;border:1px solid #1f3550;border-radius:12px;padding:18px 20px;margin:0 0 8px">
+    <h2 style="margin-top:0;border:0;padding:0">Web compiler</h2>
+    <p class="note" style="margin:0 0 12px">
+      Latihan cepat di browser: editor Rust, dikompilasi &amp; dijalankan dengan <code>rustc</code> lokal (tanpa internet).
+    </p>
+    <a href="http://localhost:7878/" target="_blank" rel="noopener"
+       style="display:inline-block;background:#1f6feb;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 16px;border-radius:9px">
+      Buka Web Compiler (port 7878)
+    </a>
+    <p class="hint" style="font-size:13px;color:var(--muted);margin:12px 0 0">
+      Kalau tombol ini error: jalankan dulu <code>web-compiler\run.bat</code>, lalu buka lagi.
+    </p>
+  </section>
+
+  <h2>Langkah cepat</h2>
+  <ol class="steps">
+    <li>Buka file ini: klik dua kali <code>index.html</code>, atau di terminal: <code>start index.html</code>.</li>
+    <li>Klik kartu modul yang ingin dipakai. Tautan <b>Buka folder</b> membuka isi folder, tautan file membuka kodenya sebagai teks.</li>
+    <li>Buka <code>src/main.rs</code> atau <code>exercises/main.rs</code>, lalu isi TODO-nya.</li>
+    <li>Jalankan dari folder modul (lihat perintah di kartu): <code>cargo run</code>. Untuk latihan tanpa cargo: <code>rustc --edition 2021 -o %TEMP%\ex exercises\main.rs &amp; %TEMP%\ex</code>.</li>
+    <li>Tandai <b>Selesai</b> di kartu — progress tersimpan otomatis di browser ini.</li>
+  </ol>
+
+  <h2>Modul</h2>
+  <div class="grid" id="cards">
+
+    <!-- 01 -->
+    <article class="card">
+      <header>
+        <div class="num">01</div>
+        <div>
+          <h3>Foundations</h3>
+          <p class="tag">Hello world, variabel, tipe, kontrol</p>
+          <span class="pill ready">Siap dilatih</span>
+        </div>
+        <label class="done"><input type="checkbox" data-mod="01"><span>Selesai</span></label>
+      </header>
+      <p class="note">Isi 4 TODO di <code>exercises/main.rs</code> (hello, variabel, loop genap, fungsi <code>is_prime</code>), lalu jalankan.</p>
+      <div class="links">
+        <a href="file:///C:/Projects/AI/LearnRust/01-foundations/" target="_blank" rel="noopener">Buka folder</a>
+        <a href="file:///C:/Projects/AI/LearnRust/01-foundations/Cargo.toml">Cargo.toml</a>
+        <a href="file:///C:/Projects/AI/LearnRust/01-foundations/src/main.rs">src/main.rs</a>
+        <a href="file:///C:/Projects/AI/LearnRust/01-foundations/exercises/main.rs">Latihan</a>
+        <a href="file:///C:/Projects/AI/LearnRust/01-foundations/README.md">README</a>
+      </div>
+      <div class="run"><code>cargo run</code><button data-cmd="cargo run">Salin</button></div>
+    </article>
+
+    <!-- 02 -->
+    <article class="card">
+      <header>
+        <div class="num">02</div>
+        <div>
+          <h3>Ownership &amp; Borrowing</h3>
+          <p class="tag">Ownership, reference, move vs copy</p>
+          <span class="pill ready">Siap dilatih</span>
+        </div>
+        <label class="done"><input type="checkbox" data-mod="02"><span>Selesai</span></label>
+      </header>
+      <p class="note">Mulai dari <code>exercises/02_move_vs_copy.rs</code> (demo langsung). Lalu isi TODO di <code>exercises/main.rs</code>.</p>
+      <div class="links">
+        <a href="file:///C:/Projects/AI/LearnRust/02-ownership-borrowing/" target="_blank" rel="noopener">Buka folder</a>
+        <a href="file:///C:/Projects/AI/LearnRust/02-ownership-borrowing/src/main.rs">src/main.rs</a>
+        <a href="file:///C:/Projects/AI/LearnRust/02-ownership-borrowing/exercises/main.rs">Latihan</a>
+        <a href="file:///C:/Projects/AI/LearnRust/02-ownership-borrowing/exercises/02_move_vs_copy.rs">Move vs Copy</a>
+        <a href="file:///C:/Projects/AI/LearnRust/02-ownership-borrowing/README.md">README</a>
+      </div>
+      <div class="run"><code>cargo run</code><button data-cmd="cargo run">Salin</button></div>
+    </article>
+
+    <!-- 03 -->
+    <article class="card">
+      <header>
+        <div class="num">03</div>
+        <div>
+          <h3>Structs, Enums, Patterns</h3>
+          <p class="tag">Struct, enum, match, pattern matching</p>
+          <span class="pill ready">Siap dilatih</span>
+        </div>
+        <label class="done"><input type="checkbox" data-mod="03"><span>Selesai</span></label>
+      </header>
+      <p class="note">Isi latihan <code>exercises/main.rs</code>. Bandingkan sintaksnya dengan tabel perbandingan C/Go di <code>README.md</code>.</p>
+      <div class="links">
+        <a href="file:///C:/Projects/AI/LearnRust/03-structs-enums-patterns/" target="_blank" rel="noopener">Buka folder</a>
+        <a href="file:///C:/Projects/AI/LearnRust/03-structs-enums-patterns/src/main.rs">src/main.rs</a>
+        <a href="file:///C:/Projects/AI/LearnRust/03-structs-enums-patterns/exercises/main.rs">Latihan</a>
+        <a href="file:///C:/Projects/AI/LearnRust/03-structs-enums-patterns/README.md">README</a>
+      </div>
+      <div class="run"><code>cargo run</code><button data-cmd="cargo run">Salin</button></div>
+    </article>
+
+    <!-- 04 -->
+    <article class="card">
+      <header>
+        <div class="num">04</div>
+        <div>
+          <h3>Traits &amp; Generics</h3>
+          <p class="tag">Trait, generic, closure</p>
+          <span class="pill doc">Dokumen saja</span>
+        </div>
+        <label class="done"><input type="checkbox" data-mod="04"><span>Selesai</span></label>
+      </header>
+      <p class="note"><code>README.md</code> berisi teori + contoh. Latihan belum ada — tulis contoh sendiri di <code>src/main.rs</code>, lalu <code>cargo run</code>.</p>
+      <div class="links">
+        <a href="file:///C:/Projects/AI/LearnRust/04-traits-generics/" target="_blank" rel="noopener">Buka folder</a>
+        <a href="file:///C:/Projects/AI/LearnRust/04-traits-generics/README.md">README</a>
+        <a href="file:///C:/Projects/AI/LearnRust/04-traits-generics/src/main.rs">src/main.rs</a>
+      </div>
+      <div class="run"><code>cargo run</code><button data-cmd="cargo run">Salin</button></div>
+    </article>
+
+    <!-- 05 -->
+    <article class="card">
+      <header>
+        <div class="num">05</div>
+        <div>
+          <h3>Error Handling</h3>
+          <p class="tag">Result, Option, operator ?, error kustom</p>
+          <span class="pill warn">Perlu dilengkapi</span>
+        </div>
+        <label class="done"><input type="checkbox" data-mod="05"><span>Selesai</span></label>
+      </header>
+      <p class="note">Masih kosong: buat <code>src/main.rs</code>, tulis contoh <code>Result</code> + <code>?</code>, jalankan dengan <code>cargo run</code>.</p>
+      <div class="links">
+        <a href="file:///C:/Projects/AI/LearnRust/05-error-handling/" target="_blank" rel="noopener">Buka folder</a>
+        <a href="file:///C:/Projects/AI/LearnRust/05-error-handling/src/main.rs">src/main.rs</a>
+      </div>
+      <div class="run"><code>cargo run</code><button data-cmd="cargo run">Salin</button></div>
+    </article>
+
+    <!-- 06 -->
+    <article class="card">
+      <header>
+        <div class="num">06</div>
+        <div>
+          <h3>Concurrency</h3>
+          <p class="tag">Thread, channel, Arc&lt;Mutex&gt;, async intro</p>
+          <span class="pill warn">Perlu dilengkapi</span>
+        </div>
+        <label class="done"><input type="checkbox" data-mod="06"><span>Selesai</span></label>
+      </header>
+      <p class="note">Masih kosong: kerjakan satu per satu — thread, channel (mpsc), lalu <code>Arc&lt;Mutex&lt;T&gt;&gt;</code>.</p>
+      <div class="links">
+        <a href="file:///C:/Projects/AI/LearnRust/06-concurrency/" target="_blank" rel="noopener">Buka folder</a>
+        <a href="file:///C:/Projects/AI/LearnRust/06-concurrency/src/main.rs">src/main.rs</a>
+      </div>
+      <div class="run"><code>cargo run</code><button data-cmd="cargo run">Salin</button></div>
+    </article>
+
+    <!-- 07 -->
+    <article class="card">
+      <header>
+        <div class="num">07</div>
+        <div>
+          <h3>IO &amp; CLI App</h3>
+          <p class="tag">File I/O, clap, logging, config</p>
+          <span class="pill warn">Perlu dilengkapi</span>
+        </div>
+        <label class="done"><input type="checkbox" data-mod="07"><span>Selesai</span></label>
+      </header>
+      <p class="note">Masih kosong: latihan membaca/tulis file dan parsing argumen dengan <code>clap</code>.</p>
+      <div class="links">
+        <a href="file:///C:/Projects/AI/LearnRust/07-io-cli-app/" target="_blank" rel="noopener">Buka folder</a>
+        <a href="file:///C:/Projects/AI/LearnRust/07-io-cli-app/src/main.rs">src/main.rs</a>
+      </div>
+      <div class="run"><code>cargo run</code><button data-cmd="cargo run">Salin</button></div>
+    </article>
+
+    <!-- 08 -->
+    <article class="card">
+      <header>
+        <div class="num">08</div>
+        <div>
+          <h3>Final Project — To-Do CLI</h3>
+          <p class="tag">Aplikasi CLI jalan: add / list / done / delete</p>
+          <span class="pill live">Fungsional</span>
+        </div>
+        <label class="done"><input type="checkbox" data-mod="08"><span>Selesai</span></label>
+      </header>
+      <p class="note">Sudah build bersih, 2 unit test passing, data tersimpan di <code>todos.json</code>. Coba <code>cargo run -- list --status all</code>.</p>
+      <div class="links">
+        <a href="file:///C:/Projects/AI/LearnRust/08-final-project/" target="_blank" rel="noopener">Buka folder</a>
+        <a href="file:///C:/Projects/AI/LearnRust/08-final-project/src/main.rs">src/main.rs</a>
+        <a href="file:///C:/Projects/AI/LearnRust/08-final-project/src/todo.rs">src/todo.rs</a>
+        <a href="file:///C:/Projects/AI/LearnRust/08-final-project/exercises/main.rs">Latihan</a>
+      </div>
+      <div class="run"><code>cargo run -- list --status all</code><button data-cmd="cargo run -- list --status all">Salin</button></div>
+    </article>
+
+  </div>
+
+  <h2>Perintah cepat</h2>
+  <table>
+    <thead><tr><th>Modul</th><th>Perintah (di folder modul)</th><th>Tujuan</th></tr></thead>
+    <tbody>
+      <tr><td>01–07</td><td><code>cargo run</code></td><td>Jalankan program utama</td></tr>
+      <tr><td>01–03, 08</td><td><code>cargo test</code></td><td>Jalankan unit test</td></tr>
+      <tr><td>08</td><td><code>cargo run -- add "Tugas" --priority high</code></td><td>Tambah tugas</td></tr>
+      <tr><td>08</td><td><code>cargo run -- list --status open</code></td><td>Lihat yang belum selesai</td></tr>
+      <tr><td>08</td><td><code>cargo run -- done &lt;id&gt;</code></td><td>Tandai selesai</td></tr>
+      <tr><td>semua</td><td><code>rustc --edition 2021 -o %TEMP%\ex exercises\main.rs &amp; %TEMP%\ex</code></td><td>Jalankan latihan tanpa cargo</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warnbox">
+    <b>Kalau tautan folder tidak membuka daftar file:</b> klik kanan tautan → <b>Open link in new tab</b>, atau buka langsung lewat File Explorer (paste path <code>C:\Projects\AI\LearnRust&lt;modul&gt;</code>). Tautan <code>file://</code> hanya berfungsi di browser lokal — jangan dihosting ke server.
+  </div>
+
+  <footer>
+    LearnRust onboarding · statis, satu file, tanpa dependensi. Progress tersimpan di <code>localStorage</code> browser ini.
+  </footer>
+</div>
+
+<script>
+  var KEY = "learnrust-progress-v1";
+  var TOTAL = 8;
+  var done = [];
+  try { done = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { done = []; }
+
+  var bar = document.getElementById("bar");
+  var count = document.getElementById("count");
+
+  function update() {
+    bar.style.width = (done.length / TOTAL * 100) + "%";
+    count.textContent = done.length;
+  }
+
+  document.querySelectorAll('input[type="checkbox"][data-mod]').forEach(function (cb) {
+    cb.checked = done.indexOf(cb.dataset.mod) !== -1;
+    cb.addEventListener("change", function () {
+      var id = cb.dataset.mod;
+      if (cb.checked) {
+        if (done.indexOf(id) === -1) done.push(id);
+      } else {
+        done = done.filter(function (x) { return x !== id; });
+      }
+      try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+      update();
+    });
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    done = [];
+    document.querySelectorAll('input[type="checkbox"][data-mod]').forEach(function (cb) { cb.checked = false; });
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    update();
+  });
+
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(t);
+    }
+    var ta = document.createElement("textarea");
+    ta.value = t;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok ? Promise.resolve() : Promise.reject("copy gagal");
+  }
+
+  document.querySelectorAll(".run button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var cmd = btn.getAttribute("data-cmd");
+      copyText(cmd).then(function () {
+        btn.textContent = "Tersalin!";
+        setTimeout(function () { btn.textContent = "Salin"; }, 1400);
+      }).catch(function () {
+        btn.textContent = "Gagal";
+        setTimeout(function () { btn.textContent = "Salin"; }, 1400);
+      });
+    });
+  });
+
+  update();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+[workspace]
+members = ["01-foundations", "02-ownership-borrowing", "03-structs-enums-patterns", "04-traits-generics", "05-error-handling", "06-concurrency", "07-io-cli-app", "08-final-project"]
+resolver = "2"
